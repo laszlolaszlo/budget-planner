@@ -74,3 +74,20 @@ review, then the archive and the commands.
   complete list of error codes, PATCH null rules and async SQLAlchemy traps. The review found
   them, and they are fixed. Lesson: for each business rule, also write down its concurrency and
   its error case.
+
+## Follow-up: PR #1 review fixes
+
+Review by GitHub Copilot and Codex. All 4 findings were checked and are correct.
+
+- [x] 1. Codex: a line delete must take the month lock, or a reorder can pass with a stale list.
+      → §3.4: "delete line" is added to the month lock.
+- [x] 2. Copilot: totals can go above the JavaScript safe integer limit.
+      → §2.2 limits: amount ≤ 999,999,999 HUF, ≤ 200 lines per month, ≤ 500 payments per line
+        (DB CHECK + service checks under the locks, new codes `line_limit_reached`,
+        `payment_limit_reached`, decision D20). BACKLOG stories 5 and 7 are updated.
+- [x] 3. Copilot: grant changes do not need a new volume.
+      → §1.1: apply them with versioned admin SQL. `down -v` is only for disposable data.
+- [x] 4. Copilot: `passive_deletes=True` alone fails for loaded children.
+      → §5.1: `cascade="all, delete-orphan", passive_deletes=True`.
+
+Lesson: for every limit, also check the **totals**, not only single values.

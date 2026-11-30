@@ -102,7 +102,8 @@ month shows my plan.
 **Acceptance criteria**
 - `budget_line` table and its migration with all constraints.
 - `POST /months/{id}/lines`, `PATCH /lines/{id}`, `DELETE /lines/{id}`, `PUT /months/{id}/lines/order`.
-- Rules: unique name per month, case-sensitive (`409 line_name_exists`), `planned_amount >= 0`,
+- Rules: unique name per month, case-sensitive (`409 line_name_exists`), `planned_amount` 0–999,999,999,
+  max 200 lines per month (`409 line_limit_reached`), the delete takes the month lock,
   position and reorder rules with row locks (ARCHITECTURE.md §3.3, §3.4), PATCH rules (§4).
 - UI: income and expense lines in one ordered list. Add/edit in a form. Delete asks for
   confirmation in an in-app dialog. Reorder with up/down buttons (they work on touch screens and
@@ -132,7 +133,8 @@ what is done, partial or over budget.
 **Acceptance criteria**
 - `payment` table and its migration with all constraints.
 - `GET/POST /lines/{id}/payments`, `PATCH/DELETE /payments/{id}`.
-- Rules: payments only on expense lines (`409 payment_on_income_line`). A kind change with payments is blocked (`409 line_has_payments`).
+- Rules: payments only on expense lines (`409 payment_on_income_line`). Amount 1–999,999,999,
+  max 500 payments per line (`409 payment_limit_reached`) (ARCHITECTURE.md §2.2). A kind change with payments is blocked (`409 line_has_payments`).
 - `spent` and `status` on each line (ARCHITECTURE.md §3.1). The summary includes `spent` and `actual_left_over`.
 - UI: tap a line to see and add payments (amount, date with today as the default, note). Each
   line shows a status badge (colour + text, not only colour).
