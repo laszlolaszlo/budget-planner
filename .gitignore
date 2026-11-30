@@ -1,0 +1,72 @@
+# Private input data (personal financial documents) — never commit
+source/
+*.pdf
+*.csv
+*.xls
+*.xlsx
+*.ods
+*.numbers
+# Fake test fixtures only (never real data)
+!**/tests/fixtures/*.csv
+
+# Secrets — only .env.example is allowed
+.env
+.env.*
+*.env
+.envrc
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Database data and dumps
+pgdata/
+*.dump
+*.backup
+*.sql.gz
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local Docker overrides
+docker-compose.override.yml
+compose.override.yml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.auth/
+*.local
+
+# Editors / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
