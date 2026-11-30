@@ -25,8 +25,11 @@ The domain model and the API come from the architecture task, not from this file
 - The agent talks to the user in **English**, with **simple words and short sentences**, but uses
   correct technical terms. The user is still learning English.
 - If the user asks, the agent explains the topic or question in **Hungarian** too.
-- **Code is English only:** names, comments, docstrings, log messages, error messages, commit
-  messages and UI text in code.
+- **Code is English only:** names, comments, docstrings, log messages, error messages and commit
+  messages.
+- **UI text is Hungarian**, but it lives only in the vue-i18n locale files
+  (`frontend/src/i18n/locales/hu.json`). Code uses English keys. There are no hard-coded UI strings
+  in components.
 - **Docs are English only, in simple sentences:** AGENTS.md, TASKS.md, backlog, changelogs and README.
 - At the start and end of each task, the agent briefly explains in Agile terms **why this task
   comes now and why the steps are in this order** (see §15).
@@ -92,7 +95,10 @@ Who writes what in the backend:
 | Routers, services, repositories | user |
 | ORM models, Pydantic schemas | user (the agent gives the design) |
 | Alembic migrations | user generates, both review (the agent explains each change) |
-| Config and infra (Dockerfile, CI, `pyproject.toml` tool settings) | agent |
+| Infra and tool config (Dockerfile, Compose, DB init script, CI, `pyproject.toml` tool settings, `alembic.ini`, `migrations/env.py`) | agent |
+| Application code in `core/` (settings, DB session, errors, request context) and `main.py` | user (the agent gives the design) |
+
+The full table is in docs/ARCHITECTURE.md §5.3.
 
 ---
 
@@ -109,7 +115,8 @@ Exact versions are pinned by lock files (`uv.lock`, `package-lock.json`), not in
 | Config | pydantic-settings (reads `.env` with python-dotenv) |
 | Python quality | ruff (lint + format), ty (type check) |
 | Python tests | pytest, pytest-asyncio, pytest-cov, httpx (async test client) |
-| Frontend | Vite, Vue 3 (`<script setup>`, Composition API), TypeScript (strict), Pinia |
+| Frontend | Vite, Vue 3 (`<script setup>`, Composition API), TypeScript (strict), Pinia, Vue Router |
+| UI text | vue-i18n (`hu` default and fallback locale) |
 | Styling | Tailwind CSS v4 via `@tailwindcss/vite` (mobile-first) |
 | Frontend tests | Vitest, Vue Test Utils, Playwright (E2E) |
 | Node | active LTS, npm |
@@ -142,13 +149,14 @@ budget-planner/
 ├── backend/             # FastAPI app, own version + CHANGELOG.md
 ├── frontend/            # Vue app, own version + CHANGELOG.md
 ├── docs/
+│   ├── ARCHITECTURE.md  # domain model, API, structure, decision log
 │   ├── BACKLOG.md       # user stories
 │   └── tasks/archive/   # finished TASKS.md files
 ├── .github/workflows/   # CI
 └── source/              # private input files — NEVER committed (git-ignored)
 ```
 
-The inner structure of `backend/` and `frontend/` is decided in the architecture task.
+The inner structure of `backend/` and `frontend/` is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -180,7 +188,10 @@ The inner structure of `backend/` and `frontend/` is decided in the architecture
 - **Pinia** stores hold app state. All API calls go through one API client module, not through components.
 - Accessibility: semantic HTML, labels for inputs, keyboard support, enough color contrast.
 - No secrets in frontend code. Only `VITE_*` public config.
-- Show money with HUF formatting (`Intl.NumberFormat('hu-HU', ...)`). Never calculate money with floats.
+- **i18n:** every UI text goes through vue-i18n (`t('some.key')`) with English keys. API error
+  `code`s map to `errors.<code>` keys.
+- Show money with HUF formatting (`Intl.NumberFormat('hu-HU', ...)`). Amounts are whole forints
+  (integers). Never calculate money with floats.
 
 ---
 
@@ -211,7 +222,8 @@ Security, data security and data integrity are the top priorities.
   so they never get into an image.
 - **Input validation:** every API input is validated by Pydantic (types, ranges, lengths).
 - **SQL:** only the SQLAlchemy ORM/Core with bound parameters. Never build SQL with string formatting.
-- **Money:** never a float. Use integer minor units or `Decimal` (decided in the architecture task).
+- **Money:** never a float. Amounts are whole forints: `BIGINT` in the DB, `int` in Python,
+  integer `number` in TypeScript (see docs/ARCHITECTURE.md §2.2).
 - **DB constraints:** NOT NULL, foreign keys, unique and CHECK constraints protect integrity in
   the DB, not only in Python.
 - **Transactions:** each write use case runs in one transaction. It commits fully or rolls back fully.
